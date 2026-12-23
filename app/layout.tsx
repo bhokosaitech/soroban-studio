@@ -1,26 +1,31 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, DM_Mono, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
+// Self-hosted (latin subset): next/font/google fetches at build time, and Google
+// intermittently returns font URLs that Turbopack cannot parse, failing the build.
+
 // Body / UI — highly legible modern grotesque.
-const inter = Inter({
+const inter = localFont({
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  src: "./fonts/inter.woff2",
+  weight: "400 700",
 });
 
 // Display — expressive contemporary grotesque for headlines.
-const bricolage = Bricolage_Grotesque({
+const bricolage = localFont({
   variable: "--font-bricolage",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  src: "./fonts/bricolage-grotesque.woff2",
+  weight: "400 800",
 });
 
 // Code / labels.
-const dmMono = DM_Mono({
+const dmMono = localFont({
   variable: "--font-dm-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  src: [
+    { path: "./fonts/dm-mono-400.woff2", weight: "400" },
+    { path: "./fonts/dm-mono-500.woff2", weight: "500" },
+  ],
 });
 
 export const metadata: Metadata = {
