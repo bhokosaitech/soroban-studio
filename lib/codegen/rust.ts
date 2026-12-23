@@ -11,7 +11,8 @@ import { type Workflow } from "@/lib/workflow";
  */
 export function generateRust(wf: Workflow): string {
   const contractBlocks = wf.nodes.filter(
-    (n) => getBlock(n.type)?.category === "contract"
+    // Deploying is something the client does, not a function inside a contract.
+    (n) => getBlock(n.type)?.category === "contract" && n.type !== "deploy-contract"
   );
 
   const fns = contractBlocks
@@ -27,7 +28,7 @@ export function generateRust(wf: Workflow): string {
     .join("\n\n");
 
   const offchain = wf.nodes
-    .filter((n) => getBlock(n.type)?.category !== "contract")
+    .filter((n) => !contractBlocks.includes(n))
     .map((n) => `//   - ${getBlock(n.type)?.label ?? n.type} (off-chain / client-side)`)
     .join("\n");
 

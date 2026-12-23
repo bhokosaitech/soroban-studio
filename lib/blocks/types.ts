@@ -27,7 +27,9 @@ export type FieldType =
   | "secret"
   | "list"
   | "signers"
-  | "wasm";
+  | "wasm"
+  | "contract-method"
+  | "contract-args";
 
 /** A configurable parameter shown in the node inspector. */
 export interface BlockField {

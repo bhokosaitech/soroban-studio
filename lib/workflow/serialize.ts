@@ -203,6 +203,9 @@ export function validateWorkflow(wf: Workflow): string[] {
         problems.push(`"${def.label}" is missing required field "${f.label}".`);
       }
     }
+    if (n.type === "invoke-contract" && !n.data.contractId && !mappings.contractId && !hasUpstream(wf, n.id, "deploy-contract")) {
+      problems.push(`"${def.label}" needs a Contract ID, or a Deploy Contract block before it.`);
+    }
     if (n.type === "loop-batch" && !wf.edges.some((e) => e.source === n.id)) {
       problems.push(`"${def.label}" needs a block connected after it to repeat.`);
     }
@@ -214,6 +217,10 @@ export function validateWorkflow(wf: Workflow): string[] {
   }
 
   return problems;
+}
+
+function hasUpstream(wf: Workflow, nodeId: string, type: string): boolean {
+  return wf.nodes.some((n) => n.type === type && getDownstreamNodeIds(wf, n.id).has(nodeId));
 }
 
 export function getDownstreamNodeIds(wf: Workflow, startNodeId: string): Set<string> {

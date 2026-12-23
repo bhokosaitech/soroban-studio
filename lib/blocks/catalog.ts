@@ -418,9 +418,21 @@ export const BLOCK_CATALOG: BlockDefinition[] = [
     network: true,
     handles: { target: true, source: true },
     fields: [
-      { key: "contractId", label: "Contract ID", type: "text", required: true, placeholder: "C..." },
-      { key: "method", label: "Function", type: "text", required: true, placeholder: "transfer" },
-      { key: "args", label: "Arguments (JSON)", type: "text", placeholder: '["...", 100]' },
+      {
+        key: "contractId",
+        label: "Contract ID",
+        type: "text",
+        placeholder: "C… (blank = deployed above)",
+        help: "Leave blank to call the contract deployed earlier in this flow.",
+      },
+      { key: "method", label: "Function", type: "contract-method", required: true, placeholder: "transfer" },
+      {
+        key: "args",
+        label: "Arguments",
+        type: "contract-args",
+        placeholder: '["{{wallet}}", "100"]',
+        help: "{{wallet}} and {{contractId}} are filled in at run time.",
+      },
     ],
   },
   {
@@ -434,21 +446,11 @@ export const BLOCK_CATALOG: BlockDefinition[] = [
     fields: [
       { key: "wasm", label: "WASM contract file", type: "wasm", required: true },
       {
-        key: "network",
-        label: "Network",
-        type: "select",
-        default: "testnet",
-        options: [
-          { label: "Testnet", value: "testnet" },
-          { label: "Mainnet", value: "mainnet" },
-        ],
-      },
-      {
         key: "constructorArgs",
-        label: "Constructor arguments (JSON array)",
-        type: "text",
-        placeholder: '["hello", 42]',
-        help: "Optional JSON array of arguments to pass to the constructor.",
+        label: "Constructor arguments",
+        type: "contract-args",
+        placeholder: '["{{wallet}}", "1000"]',
+        help: "{{wallet}} is the signing wallet's address.",
       },
     ],
   },
