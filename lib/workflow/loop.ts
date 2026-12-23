@@ -45,12 +45,15 @@ export function applyLoopVars(
   data: Record<string, unknown>,
   vars: { item: string; index: number }
 ): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(data)) {
-    out[key] =
-      typeof value === "string"
-        ? value.replace(/\{\{\s*item\s*\}\}/g, vars.item).replace(/\{\{\s*index\s*\}\}/g, String(vars.index))
-        : value;
-  }
-  return out;
+  const fill = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      return value.replace(/\{\{\s*item\s*\}\}/g, vars.item).replace(/\{\{\s*index\s*\}\}/g, String(vars.index));
+    }
+    if (Array.isArray(value)) return value.map(fill);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v)]));
+    }
+    return value;
+  };
+  return fill(data) as Record<string, unknown>;
 }

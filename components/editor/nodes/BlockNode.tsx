@@ -78,6 +78,8 @@ function summarize(type: string, f: Record<string, unknown>): string {
       return f.amount ? `${f.amount} ${f.asset ?? "XLM"}` : "";
     case "invoke-contract":
       return f.method ? `${f.method}()` : "";
+    case "deploy-contract":
+      return (f.wasm as { filename?: string } | undefined)?.filename ?? "";
     case "wait-for-payment":
       return f.amount ? `≥ ${f.amount} ${f.asset ?? "XLM"}` : "";
     case "trigger-webhook":

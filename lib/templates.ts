@@ -43,6 +43,13 @@ export const TEMPLATES: Template[] = [
     blocks: ["trigger-manual", "connect-wallet", "confidential-transfer", "verify-transaction", "on-success"],
   },
   {
+    id: "contract-deploy",
+    name: "Deploy & Initialize Contract",
+    description: "Upload a Soroban WASM, deploy it, then call one of its functions.",
+    tags: ["contract"],
+    blocks: ["trigger-manual", "create-wallet", "deploy-contract", "invoke-contract", "on-success"],
+  },
+  {
     id: "contract-call",
     name: "Contract Interaction",
     description: "Connect a wallet and invoke a function on a deployed Soroban contract.",
