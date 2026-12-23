@@ -5,7 +5,7 @@ drag-and-drop workflows and AI-assisted generation — then exporting production
 
 ### 📺 Watch the Demo
 
-[![Soroban Studio Demo](https://img.youtube.com/vi/YTBFQ-v_unQ/0.jpg)](https://youtu.be/YTBFQ-v_unQ)
+[![Soroban Studio Demo](public/demo-thumbnail.jpg)](https://vimeo.com/1257682484)
 
 Assemble apps from Stellar-native blocks (Create Wallet, Send Payment, Invoke Contract,
 Wait for Payment, Trigger Webhook, …), test them in a sandbox, and export runnable
