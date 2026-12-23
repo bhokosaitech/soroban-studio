@@ -153,7 +153,7 @@ export default function LandingPage() {
             {playDemo ? (
               <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
                 <iframe
-                  src="https://www.youtube.com/embed/YTBFQ-v_unQ?autoplay=1"
+                  src="https://player.vimeo.com/video/1257682484?autoplay=1"
                   title="Soroban Studio Demo"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
