@@ -76,7 +76,7 @@ app/
     generate/route.ts   AI Builder endpoint (prompt -> workflow JSON)
     runs/               create run + SSE execution stream + history
     schedules/          create / list / cancel scheduled runs
-    wallets/            custodied + ephemeral testnet wallets
+    wallets/            public wallet list + ephemeral testnet wallets
     projects/           saved projects (Google-auth gated)
     auth/google/        Google sign-in -> session cookie
 
@@ -134,9 +134,9 @@ lib/server/
 prisma/schema.prisma   Project, Wallet, Run, RunLog, Schedule, User (PostgreSQL)
 ```
 
-- **Custodial testnet keys:** to run a whole workflow automatically, the API
-  generates and stores testnet keypairs so it can sign. **Testnet only** — never
-  point `STELLAR_NETWORK` at mainnet with custodied keys.
+- **Key custody:** the server generates keypairs for a run but does not store their
+  secrets. A wallet created mid-run is streamed to the browser, which saves it in the
+  encrypted vault.
 - **PostgreSQL** via `DATABASE_URL`. Run `npm run prisma:migrate` (dev) or
   `npm run prisma:deploy` (prod) to apply the schema.
 
@@ -194,3 +194,7 @@ generates + funds testnet wallets and stores them **encrypted in the browser**
 - [ ] Full Soroban contract invoke (encoded args + signing)
 - [ ] Recurring (cron) schedules
 - [ ] Wire dashboard "Recent projects" to the backend's project persistence
+
+## License
+
+[MIT](LICENSE)
