@@ -18,16 +18,17 @@ import { Guide } from "./Guide";
 import { WalletVault } from "./WalletVault";
 import { ScheduleDialog } from "./ScheduleDialog";
 import { ShareDialog } from "./ShareDialog";
+import { getLocalProject, isLocalId } from "@/lib/local-store";
 import { useVaultStore } from "@/lib/vault/store";
 import { useAutoSave } from "./useAutoSave";
 
-export function EditorApp() {
+export function EditorApp({ signedIn }: { signedIn: boolean }) {
   const toWorkflow = useEditorStore((s) => s.toWorkflow);
   const loadWorkflow = useEditorStore((s) => s.loadWorkflow);
   const setProjectId = useEditorStore((s) => s.setProjectId);
   const [showAI, setShowAI] = useState(false);
   const [aiPrompt, setAiPrompt] = useState<string | undefined>();
-  const saveStatus = useAutoSave();
+  const saveStatus = useAutoSave(signedIn);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -46,13 +47,17 @@ export function EditorApp() {
     }
   }
 
-  // Seed from query params: ?project=<id> (saved project), ?template=<id>
+  // Seed from query params: ?project=<id> (saved to the account or this browser), ?template=<id>
   // (dashboard) or ?prompt=... (landing).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
 
     const projectId = params.get("project");
-    if (projectId) {
+    const local = isLocalId(projectId) ? getLocalProject(projectId) : undefined;
+    if (local) {
+      loadWorkflow(local.workflow);
+      setProjectId(local.id);
+    } else if (projectId && !isLocalId(projectId)) {
       fetchProject(projectId)
         .then((p) => {
           loadWorkflow(p.workflow);
@@ -227,6 +232,7 @@ export function EditorApp() {
           running={running}
           aiOpen={showAI}
           saveStatus={saveStatus}
+          signedIn={signedIn}
         />
         <input
           ref={fileInputRef}
@@ -257,7 +263,7 @@ export function EditorApp() {
       <ExportDialog open={showExport} onClose={() => setShowExport(false)} />
       <WalletVault open={showVault} onClose={() => setShowVault(false)} />
       <ScheduleDialog open={showSchedule} onClose={() => setShowSchedule(false)} />
-      <ShareDialog open={showShare} onClose={() => setShowShare(false)} />
+      <ShareDialog signedIn={signedIn} open={showShare} onClose={() => setShowShare(false)} />
       <Guide hidden={showAI} />
 
       {importError && (

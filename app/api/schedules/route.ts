@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/server/db";
 import { WorkflowSchema } from "@/lib/server/workflow-schema";
+import { extractNodeSecrets, type Workflow } from "@/lib/workflow";
 import { scheduleWorkflow, schedulerMode } from "@/lib/server/scheduler";
 
 export const runtime = "nodejs";
@@ -26,7 +27,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "runAt must be in the future." }, { status: 400 });
   }
 
-  const wf = parsed.data;
+  // Private keys typed into a block must never be stored with the schedule.
+  const { workflow: wf } = extractNodeSecrets(parsed.data as Workflow);
   const schedule = await prisma.schedule.create({
     data: {
       name: wf.meta.name,
@@ -40,8 +42,16 @@ export async function POST(req: Request) {
   return NextResponse.json({ ...schedule, mode: schedulerMode });
 }
 
-/** GET /api/schedules — list schedules (soonest first). */
-export async function GET() {
-  const schedules = await prisma.schedule.findMany({ orderBy: { runAt: "asc" } });
+/**
+ * GET /api/schedules?ids=a,b — the named schedules (soonest first). Schedules have
+ * no owner, so listing is limited to ids the caller already holds.
+ */
+export async function GET(req: Request) {
+  const ids = (new URL(req.url).searchParams.get("ids") ?? "").split(",").filter(Boolean).slice(0, 50);
+  const schedules = await prisma.schedule.findMany({
+    where: { id: { in: ids } },
+    orderBy: { runAt: "asc" },
+    omit: { workflow: true },
+  });
   return NextResponse.json({ mode: schedulerMode, schedules });
 }

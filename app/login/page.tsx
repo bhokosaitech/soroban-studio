@@ -43,9 +43,9 @@ export default async function LoginPage({
         </div>
 
         <div className="rounded-3xl border border-border bg-white/80 p-8 backdrop-blur">
-          <h1 className="display text-center text-[28px]">Sign in to continue</h1>
+          <h1 className="display text-center text-[28px]">Sign in to sync</h1>
           <p className="mx-auto mt-2 max-w-xs text-center text-[14px] leading-relaxed text-muted">
-            The studio runs real workflows on Stellar. Sign in to open it.
+            Keep your projects in your account and open them on any device. Projects saved in this browser will move to your account.
           </p>
 
           <div className="mt-7 flex justify-center">
@@ -54,8 +54,8 @@ export default async function LoginPage({
         </div>
 
         <p className="mt-6 text-center text-[13px] text-muted">
-          <Link href="/" className="underline-offset-4 transition-colors hover:text-ink hover:underline">
-            ← Back to home
+          <Link href="/dashboard" className="underline-offset-4 transition-colors hover:text-ink hover:underline">
+            Continue without an account
           </Link>
         </p>
       </div>

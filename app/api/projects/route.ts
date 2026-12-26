@@ -34,6 +34,13 @@ export async function POST(req: Request) {
   const wf = parsed.data;
   const id = typeof body?.id === "string" ? body.id : undefined;
 
+  if (id) {
+    const existing = await prisma.project.findUnique({ where: { id }, select: { ownerId: true } });
+    if (existing && existing.ownerId !== user.id) {
+      return NextResponse.json({ error: "Not found." }, { status: 404 });
+    }
+  }
+
   const data = {
     name: wf.meta.name,
     description: wf.meta.description,

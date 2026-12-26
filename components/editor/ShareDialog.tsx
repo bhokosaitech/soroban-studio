@@ -1,20 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Check, Copy, Globe, Link2, Loader2, X } from "lucide-react";
 import { useEditorStore } from "@/lib/store/editor";
 import {
   createProjectShare,
   getProjectShare,
-  saveProject,
   updateProjectShare,
   type ShareInfo,
   type ShareMode,
 } from "@/lib/api";
+import { isLocalId, loginHref, persistProject } from "@/lib/local-store";
 import { extractNodeSecrets } from "@/lib/workflow";
 import { Backdrop } from "./Backdrop";
 
-export function ShareDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ShareDialog({
+  open,
+  onClose,
+  signedIn,
+}: {
+  open: boolean;
+  onClose: () => void;
+  signedIn: boolean;
+}) {
   const projectId = useEditorStore((s) => s.projectId);
   const setProjectId = useEditorStore((s) => s.setProjectId);
   const toWorkflow = useEditorStore((s) => s.toWorkflow);
@@ -30,7 +39,7 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose: () => v
     if (!open) return;
     setError(null);
     setCopied(false);
-    if (!projectId) {
+    if (!projectId || isLocalId(projectId)) {
       setShare(null);
       return;
     }
@@ -47,9 +56,9 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose: () => v
   if (!open) return null;
 
   async function ensureProjectId(): Promise<string> {
-    if (projectId) return projectId;
+    if (projectId && !isLocalId(projectId)) return projectId;
     const { workflow } = extractNodeSecrets(toWorkflow());
-    const saved = await saveProject(workflow, null);
+    const saved = await persistProject(workflow, projectId, true);
     setProjectId(saved.id);
     return saved.id;
   }
@@ -160,6 +169,15 @@ export function ShareDialog({ open, onClose }: { open: boolean; onClose: () => v
             >
               Revoke link
             </button>
+          </div>
+        ) : !signedIn ? (
+          <div className="space-y-3">
+            <p className="text-[12.5px] text-muted">
+              Share links are stored with your account, so you need to sign in to create one.
+            </p>
+            <Link href={loginHref(projectId)} className="btn-dark flex w-full items-center justify-center">
+              Sign in to share
+            </Link>
           </div>
         ) : (
           <button

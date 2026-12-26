@@ -9,6 +9,7 @@ import { Logo } from "@/components/site/Logo";
 import { BLOCK_CATALOG } from "@/lib/blocks/catalog";
 import { toFlow, type Workflow } from "@/lib/workflow";
 import { forkShare, UnauthorizedError } from "@/lib/api";
+import { saveLocalProject } from "@/lib/local-store";
 import { BlockNode } from "@/components/editor/nodes/BlockNode";
 
 export function SharedWorkflowViewer({
@@ -46,8 +47,14 @@ export function SharedWorkflowViewer({
       router.push(`/editor?project=${id}`);
     } catch (e) {
       if (e instanceof UnauthorizedError) {
-        router.push(`/login?next=${encodeURIComponent(`/share/${slug}`)}`);
-        return;
+        // Signed out: keep the copy in this browser instead.
+        try {
+          const copy = { ...workflow, meta: { ...workflow.meta, name: `${name} (fork)` } };
+          router.push(`/editor?project=${saveLocalProject(copy).id}`);
+          return;
+        } catch {
+          e = new Error("Could not save a copy in this browser. Sign in to fork it to your account.");
+        }
       }
       setError(e instanceof Error ? e.message : "Could not fork this workflow.");
       setForking(false);
