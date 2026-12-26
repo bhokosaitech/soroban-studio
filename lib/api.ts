@@ -185,8 +185,9 @@ export async function scheduleWorkflow(
   return res.json();
 }
 
-export async function listSchedules(): Promise<{ mode: string; schedules: Schedule[] }> {
-  const res = await fetch(`${API_URL}/api/schedules`);
+/** Fetch the given schedules. The API only returns schedules the caller can name. */
+export async function listSchedules(ids: string[]): Promise<{ mode: string; schedules: Schedule[] }> {
+  const res = await fetch(`${API_URL}/api/schedules?ids=${ids.join(",")}`);
   if (!res.ok) throw new Error("Could not load schedules.");
   return res.json();
 }

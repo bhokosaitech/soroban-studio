@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CalendarClock, Trash2, X } from "lucide-react";
 import { useEditorStore } from "@/lib/store/editor";
-import { validateWorkflow } from "@/lib/workflow";
+import { extractNodeSecrets, validateWorkflow } from "@/lib/workflow";
 import {
   cancelScheduleReq,
   isBackendUnavailable,
@@ -11,6 +11,7 @@ import {
   scheduleWorkflow,
   type Schedule,
 } from "@/lib/api";
+import { listScheduleIds, rememberSchedule } from "@/lib/local-store";
 import { Backdrop } from "./Backdrop";
 import { DateTimePicker } from "./DateTimePicker";
 
@@ -33,7 +34,7 @@ export function ScheduleDialog({ open, onClose }: { open: boolean; onClose: () =
 
   async function refresh() {
     try {
-      const { schedules, mode } = await listSchedules();
+      const { schedules, mode } = await listSchedules(listScheduleIds());
       setSchedules(schedules);
       setMode(mode);
     } catch {
@@ -51,12 +52,13 @@ export function ScheduleDialog({ open, onClose }: { open: boolean; onClose: () =
     if (Number.isNaN(runAt.getTime()) || runAt.getTime() < Date.now()) {
       return setError("Choose a time in the future.");
     }
-    const wf = toWorkflow();
+    const { workflow: wf } = extractNodeSecrets(toWorkflow());
     const problems = validateWorkflow(wf);
     if (problems.length) return setError(problems[0]);
 
     try {
       const res = await scheduleWorkflow(wf, runAt.toISOString());
+      rememberSchedule(res.id);
       setOk(`Scheduled for ${runAt.toLocaleString()} (${res.mode} mode).`);
       setWhen("");
       refresh();

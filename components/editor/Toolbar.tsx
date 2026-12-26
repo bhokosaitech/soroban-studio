@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, Check, CloudOff, Download, Globe, KeyRound, Loader2, Play, Sparkles, Trash, Upload } from "lucide-react";
+import { ArrowLeft, CalendarClock, Check, CloudOff, Download, Globe, KeyRound, Loader2, LogIn, Play, Sparkles, Trash, Upload } from "lucide-react";
 import { useEditorStore } from "@/lib/store/editor";
+import { loginHref } from "@/lib/local-store";
 import type { SaveStatus } from "./useAutoSave";
 
 export function Toolbar({
@@ -16,6 +17,7 @@ export function Toolbar({
   running,
   aiOpen,
   saveStatus,
+  signedIn,
 }: {
   onRun: () => void;
   onExport: () => void;
@@ -27,8 +29,9 @@ export function Toolbar({
   running: boolean;
   aiOpen: boolean;
   saveStatus: SaveStatus;
+  signedIn: boolean;
 }) {
-  const { meta, setMeta, clear, nodes } = useEditorStore();
+  const { meta, setMeta, clear, nodes, projectId } = useEditorStore();
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-white px-4">
@@ -50,7 +53,16 @@ export function Toolbar({
         >
           {meta.network}
         </span>
-        <SaveIndicator status={saveStatus} />
+        <SaveIndicator status={saveStatus} signedIn={signedIn} />
+        {!signedIn && (
+          <Link
+            href={loginHref(projectId)}
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] text-muted transition-colors hover:text-ink"
+            title="Sign in to keep projects in your account and open them on other devices"
+          >
+            <LogIn size={13} /> Sign in
+          </Link>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
@@ -114,16 +126,17 @@ export function Toolbar({
 }
 
 /** Small ambient indicator reflecting the debounced auto-save state. */
-function SaveIndicator({ status }: { status: SaveStatus }) {
+function SaveIndicator({ status, signedIn }: { status: SaveStatus; signedIn: boolean }) {
   if (status === "idle") return null;
   const map = {
     saving: { icon: <Loader2 size={12} className="animate-spin" />, text: "Saving…", cls: "text-muted" },
-    saved: { icon: <Check size={12} />, text: "Saved", cls: "text-muted" },
+    saved: { icon: <Check size={12} />, text: signedIn ? "Saved" : "Saved locally", cls: "text-muted" },
     error: { icon: <CloudOff size={12} />, text: "Save failed", cls: "text-red-600" },
   } as const;
   const s = map[status];
   return (
-    <span className={`flex items-center gap-1 text-[11px] ${s.cls}`} title="Auto-save">
+    <span className={`flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] ${s.cls}`}
+      title={signedIn ? "Auto-save" : "Auto-saved in this browser only"}>
       {s.icon} {s.text}
     </span>
   );

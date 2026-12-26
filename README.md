@@ -42,7 +42,7 @@ Environment variables (single `.env.local`):
 |---|---|---|
 | `DATABASE_URL` | ✅ | PostgreSQL connection string |
 | `REDIS_URL` | — | BullMQ scheduler; omit to use the DB poller |
-| `GOOGLE_CLIENT_ID` | — | Google sign-in (project persistence) |
+| `GOOGLE_CLIENT_ID` | — | Optional Google sign-in: syncs projects to an account and enables share links. Without it, projects are saved in the browser |
 | `JWT_SECRET` | — | Signs the session cookie |
 | `DEEPSEEK_API_KEY` | — | AI Builder; omit to use the heuristic fallback |
 | `STELLAR_NETWORK` | — | Defaults to `testnet` |
