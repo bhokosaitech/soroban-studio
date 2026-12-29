@@ -22,6 +22,7 @@ Rules:
 - Wire nodes with edges in logical order.
 - Fill field values when the user gives them; otherwise leave sensible placeholders.
 - deploy-contract: never invent the "wasm" field; the user uploads it. To call the deployed contract, add invoke-contract after it and leave "contractId" empty. In arguments, "{{wallet}}" is the signer's address and "{{contractId}}" the deployed contract.
+- csv-import: leave its data empty; the user uploads the file and maps its columns. Use it at most once, and never with loop-batch.
 - Lay nodes out top-to-bottom with ~140px vertical spacing.
 
 Respond with ONLY valid JSON, no markdown fences, matching:

@@ -67,9 +67,10 @@ function literal(value: unknown): string {
     return `{ ${Object.entries(value).map(([k, v]) => `${JSON.stringify(k)}: ${literal(v)}`).join(", ")} }`;
   }
   if (typeof value === "string") {
-    const token = /^\{\{\s*(wallet|contractId|[\w-]+\.contractId)\s*\}\}$/.exec(value)?.[1];
+    const token = /^\{\{\s*(wallet|contractId|csv\.\w+|[\w-]+\.contractId)\s*\}\}$/.exec(value)?.[1];
     if (token === "wallet") return "account.publicKey()";
     if (token === "contractId") return "lastContractId";
+    if (token?.startsWith("csv.")) return token;
     if (token) return idVar(token.split(".")[0]);
   }
   return JSON.stringify(value ?? null);

@@ -639,7 +639,7 @@ function CSVImportInspector({
             >
               <span className="text-[20px]">📁</span>
               <span className="mt-2 text-[12px] font-medium text-ink">Upload CSV File</span>
-              <span className="mt-1 text-[10px] text-muted">Drag & drop or click to browse</span>
+              <span className="mt-1 text-[10px] text-muted">Click to browse</span>
               <input
                 type="file"
                 ref={fileInputRef}
@@ -751,7 +751,7 @@ function parseCSV(text: string): { headers: string[]; rows: Record<string, strin
     let inQuotes = false;
     for (let i = 0; i < line.length; i++) {
       const char = line[i];
-      if (char === '"' || char === "'") {
+      if (char === '"') {
         inQuotes = !inQuotes;
       } else if (char === "," && !inQuotes) {
         result.push(current.trim());

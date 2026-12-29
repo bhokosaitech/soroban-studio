@@ -106,6 +106,8 @@ function summarize(type: string, f: Record<string, unknown>): string {
       return conditionSummary(f);
     case "loop-batch":
       return loopSummary(f);
+    case "csv-import":
+      return f.csvName ? `${f.csvName} · ${(f.rows as unknown[] | undefined)?.length ?? 0} rows` : "";
     default:
       return "";
   }
