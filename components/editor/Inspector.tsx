@@ -1,5 +1,6 @@
 "use client";
 
+import { StrKey } from "@stellar/stellar-sdk";
 import { getBlock } from "@/lib/blocks/catalog";
 import type { BlockField } from "@/lib/blocks/types";
 import { ASSET_OPTIONS } from "@/lib/blocks/assets";
@@ -588,9 +589,9 @@ function CSVImportInspector({
   const handleDownloadTemplate = () => {
     const csvContent =
       "destination,amount,memo,contractId\n" +
-      "GAHK7EEG2WWHVKDNT4CEQFZGKF2LGDSW2IVM4S5DP42R5B6CQWKZ6GSC,100,Payroll March,CA3D5KRYM6CB7OWQ6TWY2S4M4V4ZP5T5277RMEA7YXZGLLJTYZEW323J\n" +
-      "GBRPYHIL2CI3FNQ4BXLFMNDLFJUNPU2HY3ZMFXYSFCEO2L2JPOPO6YW7,50.5,Airdrop Batch 1,CA3D5KRYM6CB7OWQ6TWY2S4M4V4ZP5T5277RMEA7YXZGLLJTYZEW323J\n" +
-      "GC567L4E2NXZN524W4D5L5YJ6FCEW34D25Z63J3MVO43BLSVKNXYW4B7,250,NFT Distribution,CA3D5KRYM6CB7OWQ6TWY2S4M4V4ZP5T5277RMEA7YXZGLLJTYZEW323J\n";
+      "GDOS7BKG2XP4YDUYTSP2K4TQWCCQLLLO5VAJ5XWZGNEY5OBODH6WASAS,100,Payroll March,CDM4YEJK7IVHL4LCKBRYMMIYI62YFVCIBAVZ3TJ2GDKY6KS7ZVAVJQCH\n" +
+      "GBFMUGRLOKKQVOSX6PA7AJFRBKEXNHQCR2EGZBVPZJHZGPQL3547L4O3,50.5,Airdrop Batch 1,CDM4YEJK7IVHL4LCKBRYMMIYI62YFVCIBAVZ3TJ2GDKY6KS7ZVAVJQCH\n" +
+      "GAKBZ7NFD2EDBUMA3DALA22YWIQEQXQEM4QKPFZ4JLLS6JIUQDZ7DMMZ,250,NFT Distribution,CDM4YEJK7IVHL4LCKBRYMMIYI62YFVCIBAVZ3TJ2GDKY6KS7ZVAVJQCH\n";
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -778,9 +779,7 @@ function parseCSV(text: string): { headers: string[]; rows: Record<string, strin
 }
 
 function isValidStellarAddress(addr: string): boolean {
-  const gRegex = /^G[A-D2-7][A-Z2-7]{54}$/;
-  const mRegex = /^M[A-D2-7][A-Z2-7]{67}$/;
-  return gRegex.test(addr) || mRegex.test(addr);
+  return StrKey.isValidEd25519PublicKey(addr) || StrKey.isValidMed25519PublicKey(addr);
 }
 
 function validateCSVRows(
