@@ -34,6 +34,7 @@ npm install
 cp .env.example .env.local   # DATABASE_URL (required), plus optional keys below
 npm run prisma:migrate       # create the schema in your Postgres database
 npm run dev                  # http://localhost:3000
+npm test                     # engine, contract and export tests (no database or network)
 ```
 
 Environment variables (single `.env.local`):
