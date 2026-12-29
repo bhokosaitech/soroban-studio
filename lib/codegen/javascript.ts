@@ -12,15 +12,23 @@ import { contractImports, contractNodeImports, contractPrelude, contractSetup, c
  */
 export function generateJavaScript(wf: Workflow): string {
   const net = getNetwork(wf.meta.network);
-  const steps = executionOrder(wf);
 
   const csvNode = wf.nodes.find((n) => n.type === "csv-import");
   const downstreamIds = csvNode ? getDownstreamNodeIds(wf, csvNode.id) : new Set<string>();
+  const columns = csvColumns(csvNode?.data ?? {});
+  const csvData = Object.fromEntries(Object.keys(columns).map((key) => [key, `{{csv.${key}}}`]));
+
+  // The CSV loop goes last, so blocks on parallel branches stay out of it.
+  const rank = (id: string) => (id === csvNode?.id ? 1 : downstreamIds.has(id) ? 2 : 0);
+  const steps = executionOrder(wf)
+    .sort((a, b) => rank(a.id) - rank(b.id))
+    .map((n) => (rank(n.id) === 2 ? { ...n, data: { ...n.data, ...csvData } } : n));
 
   const body = steps
     .map((node) => {
       const def = getBlock(node.type);
       if (!def) return `  // unknown block: ${node.type}`;
+      if (node.id === csvNode?.id) return `  // ${def.label}\n${csvLoop(node.data, columns)}`;
       
       let snip = contractSnippet(node, wf) ?? scoped(snippet(node.type, node.data, net, wf));
       
@@ -47,6 +55,7 @@ ${contractNodeImports(wf)}import {
   Horizon,
   TransactionBuilder,
   Operation,
+  Memo,
   Asset,${contractImports(wf)}
 } from "@stellar/stellar-sdk";
 
@@ -100,7 +109,7 @@ const paymentTx = new TransactionBuilder(src, {
     destination: ${js(data.destination)},
     asset: ${data.asset && data.asset !== "XLM" ? `new Asset(${js(data.asset)}, ISSUER)` : "Asset.native()"},
     amount: ${js(String(data.amount ?? "0"))},
-  }))
+  }))${data.memo ? `\n  .addMemo(Memo.text(${js(data.memo)}.slice(0, 28)))` : ""}
   .setTimeout(30)
   .build();
 paymentTx.sign(account);
@@ -362,6 +371,27 @@ ${signerOps ? signerOps + "\n" : ""}  multisigBuilder.addOperation(Operation.set
   }
 }
 
+/** Mapped block fields and the CSV column each one reads. */
+function csvColumns(data: Record<string, unknown>): Record<string, string> {
+  const [first] = (data.rows as Record<string, string>[] | undefined) ?? [];
+  const mappings = Object.entries((data.mappings as Record<string, string> | undefined) ?? {});
+  // A mapping can outlive its column when another file is uploaded.
+  return Object.fromEntries(mappings.filter(([key, col]) => /^[a-z]\w*$/i.test(key) && first?.[col] !== undefined));
+}
+
+/** Opens the loop over the CSV rows; generateJavaScript closes it after the last block. */
+function csvLoop(data: Record<string, unknown>, columns: Record<string, string>): string {
+  // Only mapped columns are exported.
+  const rows = JSON.stringify(data.rows ?? [], Object.values(columns), 2).replace(/\n/g, "\n  ");
+  const fields = Object.entries(columns).map(([key, col]) => `\n      ${key}: row[${js(col)}],`);
+  return `  const rows = ${rows};
+  for (const row of rows) {
+    const csv = {${fields.join("")}${fields.length ? "\n    " : ""}};`;
+}
+
 function js(v: unknown): string {
+  // Fields mapped to a CSV column read from the current row.
+  const mapped = typeof v === "string" && /^\{\{(csv\.\w+)\}\}$/.exec(v);
+  if (mapped) return mapped[1];
   return JSON.stringify(v ?? "");
 }

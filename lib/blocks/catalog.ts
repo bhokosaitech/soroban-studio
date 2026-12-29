@@ -610,6 +610,17 @@ export const BLOCK_CATALOG: BlockDefinition[] = [
       },
     ],
   },
+  {
+    type: "csv-import",
+    label: "CSV Import",
+    category: "automation",
+    description:
+      "Upload a CSV and run every block after this one once per row, filling their fields from the mapped columns. Use one per workflow, not together with Loop / Batch.",
+    icon: "FileSpreadsheet",
+    handles: { target: true, source: true },
+    // The upload and column mappings have their own inspector (CSVImportInspector).
+    fields: [],
+  },
 
   // ---------------------------------------------------------------- output
   {

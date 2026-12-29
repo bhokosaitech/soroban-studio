@@ -176,6 +176,16 @@ export function validateWorkflow(wf: Workflow): string[] {
 
   const csvNode = wf.nodes.find((n) => n.type === "csv-import");
   const mappings = (csvNode?.data?.mappings as Record<string, string>) || {};
+  if (csvNode) {
+    if (wf.nodes.some((n) => n.type === "csv-import" && n !== csvNode)) {
+      problems.push("Only one CSV Import block is supported per workflow.");
+    }
+    const afterCsv = getDownstreamNodeIds(wf, csvNode.id);
+    const loops = wf.nodes.filter((n) => n.type === "loop-batch");
+    if (loops.some((l) => afterCsv.has(l.id) || wf.edges.some((e) => e.source === l.id && e.target === csvNode.id))) {
+      problems.push("CSV Import can't be combined with Loop / Batch: it already repeats the blocks after it.");
+    }
+  }
 
   for (const n of wf.nodes) {
     const def = getBlock(n.type);
