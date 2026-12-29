@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   ci:
-    name: Type Check & Build
+    name: Type Check, Test & Build
     runs-on: ubuntu-latest
 
     services:
@@ -64,6 +64,9 @@ jobs:
 
       - name: Run TypeScript Type Check
         run: npm run typecheck
+
+      - name: Run Tests
+        run: npm test
 
       - name: Next.js Production Build
         run: npm run build
